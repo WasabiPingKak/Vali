@@ -10,6 +10,7 @@
 分配規則:
   - 每州上限 CAP 點,點池不足者全收;個別州可用 CAP_OVERRIDES 調整
     (例如華盛頓特區只有一座城市,可視情況給較低配額)
+  - 全圖總量須壓在 CasualGuessr 單張地圖上限 100,000 點以下
   - 波多黎各、關島、美屬維京群島等領地在 Vali 與 country-coder 都是獨立代碼,
     不在這張圖
   - 邊境過濾(單一國家地圖限定):剔除加拿大或墨西哥境內、以及距兩國邊界約 250m
@@ -53,8 +54,10 @@ sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 MAP_DIR = Path(__file__).parent
 MAP_NAME = MAP_DIR.name
 SCRIPTS_DIR = MAP_DIR.parent.parent / "scripts"
-CAP = 2_000
-CAP_OVERRIDES: dict[str, int] = {"DC": 1_000}  # 華盛頓特區只有一座城市,減半
+# CasualGuessr 單張地圖上限 100,000 點;原本 2,000 × 50 州 + 特區 1,000 = 101,000 超標,
+# 按 100,000 / 101,000 等比壓縮:每州 1,980、特區 990,合計 99,990
+CAP = 1_980
+CAP_OVERRIDES: dict[str, int] = {"DC": 990}  # 華盛頓特區只有一座城市,減半
 SEED = 42
 NEW_YEAR = 2020  # 新景門檻
 NEIGHBOR_FUZZ_DEG = 0.0025  # 距加拿大/墨西哥邊界約 250m 內視為模糊地帶,剔除
