@@ -1,0 +1,18 @@
+{
+  "countryCodes": ["TW"],
+  "subdivisionInclusions": { "TW": ["TW-NAN"] },
+  "distributionStrategy": {
+    "key": "EvenlyByDistanceWithinCountry",
+    "fixedMinDistance": 100
+  },
+  "neighborFilters": [{
+    "radius": 60,
+    "expression": "((current:DrivingDirectionAngle - DrivingDirectionAngle + 450) modulo 180) lt 70 or ((current:DrivingDirectionAngle - DrivingDirectionAngle + 450) modulo 180) gt 110",
+    "bound": "some"
+  }],
+  "enableDefaultLocationFilters": true,
+  "output": {
+    "locationTags": ["CountryCode", "Year"],
+    "panoIdCountryCodes": ["*"]
+  }
+}
