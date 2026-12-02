@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Streamer World 國家清單</title>
+<style>
+:root {
+  --bg:#f7f7f5; --card:#fff; --fg:#1f2328; --mute:#6b7280; --line:#e5e7eb;
+  --t1:#dcfce7; --t1f:#166534; --t2:#e0f2fe; --t2f:#075985;
+  --t3:#fef3c7; --t3f:#92400e; --t4:#fee2e2; --t4f:#991b1b; --accent:#2563eb;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg:#111317; --card:#1a1d23; --fg:#e6e8eb; --mute:#9aa1ab; --line:#2a2f37;
+    --t1:#14361f; --t1f:#86efac; --t2:#0c2e44; --t2f:#7dd3fc;
+    --t3:#3b2a0a; --t3f:#fcd34d; --t4:#3f1414; --t4f:#fca5a5; --accent:#60a5fa;
+  }
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--fg);
+  font:15px/1.6 system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif; }
+main { max-width:960px; margin:0 auto; padding:32px 20px 64px; }
+h1 { margin:0 0 4px; font-size:26px; }
+.sub { color:var(--mute); margin:0 0 20px; }
+.info { background:var(--card); border:1px solid var(--line); border-radius:10px;
+  padding:14px 18px; margin-bottom:20px; }
+.info p { margin:4px 0; }
+.legend { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+nav { position:sticky; top:0; z-index:2; background:var(--bg); padding:10px 0;
+  display:flex; gap:8px; flex-wrap:wrap; border-bottom:1px solid var(--line); }
+nav a { color:var(--fg); text-decoration:none; padding:4px 12px; border-radius:999px;
+  border:1px solid var(--line); background:var(--card); }
+nav a:hover { border-color:var(--accent); }
+nav span { color:var(--mute); margin-left:6px; font-size:13px; }
+section { margin-top:28px; scroll-margin-top:60px; }
+h2 { font-size:20px; margin:0 0 10px; }
+h2 small { color:var(--mute); font-weight:normal; font-size:14px; margin-left:8px; }
+.tw { overflow-x:auto; background:var(--card); border:1px solid var(--line);
+  border-radius:10px; }
+table { width:100%; border-collapse:collapse; }
+th, td { padding:8px 12px; text-align:left; border-bottom:1px solid var(--line);
+  white-space:nowrap; }
+th { font-size:13px; color:var(--mute); font-weight:600; }
+tbody tr:last-child td { border-bottom:none; }
+tbody tr:hover { background:color-mix(in srgb, var(--accent) 6%, transparent); }
+.rk { color:var(--mute); width:36px; text-align:right; }
+.cd { font-family:ui-monospace,Consolas,monospace; color:var(--mute); }
+.en { color:var(--mute); font-size:13px; }
+.pop { text-align:right; font-variant-numeric:tabular-nums; }
+.note { color:var(--mute); font-size:13px; white-space:normal; }
+.pill { display:inline-block; padding:1px 10px; border-radius:999px; font-size:13px; }
+.t1 { background:var(--t1); color:var(--t1f); }
+.t2 { background:var(--t2); color:var(--t2f); }
+.t3 { background:var(--t3); color:var(--t3f); }
+.t4 { background:var(--t4); color:var(--t4f); }
+.ck { width:36px; text-align:center; }
+.ck input { width:18px; height:18px; cursor:pointer; accent-color:var(--accent); }
+tr.done td:not(.ck) { opacity:.45; }
+tr.done td:nth-child(4) { text-decoration:line-through; }
+.prog { margin-top:10px; font-weight:600; }
+.prog button { margin-left:10px; font:inherit; font-size:13px; font-weight:normal;
+  padding:2px 10px; border-radius:6px; border:1px solid var(--line);
+  background:var(--card); color:var(--mute); cursor:pointer; }
+.filebar { display:flex; align-items:center; gap:10px; margin-top:10px;
+  padding:8px 12px; border-radius:8px; font-size:14px; }
+.filebar.ok { background:var(--t1); color:var(--t1f); }
+.filebar.warn { background:var(--t3); color:var(--t3f); }
+.filebar button { margin-left:auto; font:inherit; padding:3px 12px; border-radius:6px;
+  border:1px solid currentColor; background:transparent; color:inherit; cursor:pointer;
+  font-weight:600; }
+</style>
+</head>
+<body>
+<main>
+<h1>A Streamer World</h1>
+<p class="sub">新手實況主特製地圖的國家清單，共 101 國</p>
+<div class="info">
+  <p>各洲國家依該國最大城市的人口由少到多排列。人口是粗估的市區人口，只用來比較大小。</p>
+  <p>因街景品質不佳而移除：科索沃（XK）、聖多美普林西比（ST）、巴勒斯坦（PS）、黎巴嫩（LB）</p>
+  <div class="legend">
+    <span class="pill t1">不到 10 萬</span>
+    <span class="pill t2">10 萬到 100 萬</span>
+    <span class="pill t3">100 萬到 500 萬</span>
+    <span class="pill t4">500 萬以上</span>
+  </div>
+  <p class="prog">已挑完 <span id="doneN">0</span> / <span id="allN">0</span> 國<button id="reset" type="button">全部取消勾選</button></p>
+  <div id="fileBar" class="filebar warn"><span id="fileMsg">載入中…</span><button id="fileBtn" type="button" hidden></button></div>
+</div>
+<nav><a href="#c0">歐洲<span>42</span></a><a href="#c1">亞洲<span>28</span></a><a href="#c2">非洲<span>12</span></a><a href="#c3">北美洲<span>8</span></a><a href="#c4">南美洲<span>9</span></a><a href="#c5">大洋洲<span>2</span></a></nav>
+<section id="c0"><h2>歐洲<small>42 國</small></h2><div class="tw"><table><thead><tr><th>#</th><th>代碼</th><th>國家</th><th>最大城市</th><th class="pop">人口（約）</th><th>備註</th></tr></thead><tbody><tr><td class="rk">1</td><td class="cd">LI</td><td>列支敦士登</td><td>沙恩 <span class="en">Schaan</span></td><td class="pop"><span class="pill t1">6,100</span></td><td class="note">首都是瓦都茲</td></tr><tr><td class="rk">2</td><td class="cd">SM</td><td>聖馬利諾</td><td>塞拉瓦萊 <span class="en">Serravalle</span></td><td class="pop"><span class="pill t1">1.1 萬</span></td><td class="note">首都是聖馬利諾市</td></tr><tr><td class="rk">3</td><td class="cd">AD</td><td>安道爾</td><td>安道爾城 <span class="en">Andorra la Vella</span></td><td class="pop"><span class="pill t1">2.3 萬</span></td><td class="note"></td></tr><tr><td class="rk">4</td><td class="cd">MT</td><td>馬爾他</td><td>聖保羅灣 <span class="en">St. Paul&#x27;s Bay</span></td><td class="pop"><span class="pill t1">3.2 萬</span></td><td class="note">首都是瓦萊塔</td></tr><tr><td class="rk">5</td><td class="cd">MC</td><td>摩納哥</td><td>摩納哥 <span class="en">Monaco</span></td><td class="pop"><span class="pill t1">3.8 萬</span></td><td class="note">城市國家</td></tr><tr><td class="rk">6</td><td class="cd">LU</td><td>盧森堡</td><td>盧森堡市 <span class="en">Luxembourg</span></td><td class="pop"><span class="pill t2">13.5 萬</span></td><td class="note"></td></tr><tr><td class="rk">7</td><td class="cd">IS</td><td>冰島</td><td>雷克雅維克 <span class="en">Reykjavik</span></td><td class="pop"><span class="pill t2">14 萬</span></td><td class="note"></td></tr><tr><td class="rk">8</td><td class="cd">ME</td><td>蒙特內哥羅</td><td>波德戈里察 <span class="en">Podgorica</span></td><td class="pop"><span class="pill t2">19 萬</span></td><td class="note"></td></tr><tr><td class="rk">9</td><td class="cd">BA</td><td>波赫</td><td>塞拉耶佛 <span class="en">Sarajevo</span></td><td class="pop"><span class="pill t2">27.5 萬</span></td><td class="note"></td></tr><tr><td class="rk">10</td><td class="cd">SI</td><td>斯洛維尼亞</td><td>盧比安納 <span class="en">Ljubljana</span></td><td class="pop"><span class="pill t2">29.5 萬</span></td><td class="note"></td></tr><tr><td class="rk">11</td><td class="cd">CY</td><td>賽普勒斯</td><td>尼古西亞 <span class="en">Nicosia</span></td><td class="pop"><span class="pill t2">33 萬</span></td><td class="note">以都會區計算</td></tr><tr><td class="rk">12</td><td class="cd">CH</td><td>瑞士</td><td>蘇黎世 <span class="en">Zürich</span></td><td class="pop"><span class="pill t2">42.5 萬</span></td><td class="note">首都是伯恩</td></tr><tr><td class="rk">13</td><td class="cd">EE</td><td>愛沙尼亞</td><td>塔林 <span class="en">Tallinn</span></td><td class="pop"><span class="pill t2">45.5 萬</span></td><td class="note"></td></tr><tr><td class="rk">14</td><td class="cd">SK</td><td>斯洛伐克</td><td>布拉提斯拉瓦 <span class="en">Bratislava</span></td><td class="pop"><span class="pill t2">47.5 萬</span></td><td class="note"></td></tr><tr><td class="rk">15</td><td class="cd">MK</td><td>北馬其頓</td><td>史高比耶 <span class="en">Skopje</span></td><td class="pop"><span class="pill t2">53 萬</span></td><td class="note"></td></tr><tr><td class="rk">16</td><td class="cd">PT</td><td>葡萄牙</td><td>里斯本 <span class="en">Lisbon</span></td><td class="pop"><span class="pill t2">55 萬</span></td><td class="note"></td></tr><tr><td class="rk">17</td><td class="cd">IE</td><td>愛爾蘭</td><td>都柏林 <span class="en">Dublin</span></td><td class="pop"><span class="pill t2">59 萬</span></td><td class="note"></td></tr><tr><td class="rk">18</td><td class="cd">LT</td><td>立陶宛</td><td>維爾紐斯 <span class="en">Vilnius</span></td><td class="pop"><span class="pill t2">59 萬</span></td><td class="note"></td></tr><tr><td class="rk">19</td><td class="cd">AL</td><td>阿爾巴尼亞</td><td>地拉那 <span class="en">Tirana</span></td><td class="pop"><span class="pill t2">60 萬</span></td><td class="note"></td></tr><tr><td class="rk">20</td><td class="cd">LV</td><td>拉脫維亞</td><td>里加 <span class="en">Riga</span></td><td class="pop"><span class="pill t2">60.5 萬</span></td><td class="note"></td></tr><tr><td class="rk">21</td><td class="cd">GR</td><td>希臘</td><td>雅典 <span class="en">Athens</span></td><td class="pop"><span class="pill t2">64 萬</span></td><td class="note"></td></tr><tr><td class="rk">22</td><td class="cd">DK</td><td>丹麥</td><td>哥本哈根 <span class="en">Copenhagen</span></td><td class="pop"><span class="pill t2">65 萬</span></td><td class="note"></td></tr><tr><td class="rk">23</td><td class="cd">FI</td><td>芬蘭</td><td>赫爾辛基 <span class="en">Helsinki</span></td><td class="pop"><span class="pill t2">67 萬</span></td><td class="note"></td></tr><tr><td class="rk">24</td><td class="cd">NO</td><td>挪威</td><td>奧斯陸 <span class="en">Oslo</span></td><td class="pop"><span class="pill t2">71 萬</span></td><td class="note"></td></tr><tr><td class="rk">25</td><td class="cd">HR</td><td>克羅埃西亞</td><td>札格瑞布 <span class="en">Zagreb</span></td><td class="pop"><span class="pill t2">77 萬</span></td><td class="note"></td></tr><tr><td class="rk">26</td><td class="cd">NL</td><td>荷蘭</td><td>阿姆斯特丹 <span class="en">Amsterdam</span></td><td class="pop"><span class="pill t2">93 萬</span></td><td class="note"></td></tr><tr><td class="rk">27</td><td class="cd">SE</td><td>瑞典</td><td>斯德哥爾摩 <span class="en">Stockholm</span></td><td class="pop"><span class="pill t2">99 萬</span></td><td class="note"></td></tr><tr><td class="rk">28</td><td class="cd">RS</td><td>塞爾維亞</td><td>貝爾格勒 <span class="en">Belgrade</span></td><td class="pop"><span class="pill t3">120 萬</span></td><td class="note"></td></tr><tr><td class="rk">29</td><td class="cd">BE</td><td>比利時</td><td>布魯塞爾 <span class="en">Brussels</span></td><td class="pop"><span class="pill t3">125 萬</span></td><td class="note">以首都大區計算</td></tr><tr><td class="rk">30</td><td class="cd">BG</td><td>保加利亞</td><td>索菲亞 <span class="en">Sofia</span></td><td class="pop"><span class="pill t3">125 萬</span></td><td class="note"></td></tr><tr><td class="rk">31</td><td class="cd">CZ</td><td>捷克</td><td>布拉格 <span class="en">Prague</span></td><td class="pop"><span class="pill t3">135 萬</span></td><td class="note"></td></tr><tr><td class="rk">32</td><td class="cd">HU</td><td>匈牙利</td><td>布達佩斯 <span class="en">Budapest</span></td><td class="pop"><span class="pill t3">170 萬</span></td><td class="note"></td></tr><tr><td class="rk">33</td><td class="cd">RO</td><td>羅馬尼亞</td><td>布加勒斯特 <span class="en">Bucharest</span></td><td class="pop"><span class="pill t3">172 萬</span></td><td class="note"></td></tr><tr><td class="rk">34</td><td class="cd">PL</td><td>波蘭</td><td>華沙 <span class="en">Warsaw</span></td><td class="pop"><span class="pill t3">186 萬</span></td><td class="note"></td></tr><tr><td class="rk">35</td><td class="cd">AT</td><td>奧地利</td><td>維也納 <span class="en">Vienna</span></td><td class="pop"><span class="pill t3">200 萬</span></td><td class="note"></td></tr><tr><td class="rk">36</td><td class="cd">FR</td><td>法國</td><td>巴黎 <span class="en">Paris</span></td><td class="pop"><span class="pill t3">210 萬</span></td><td class="note"></td></tr><tr><td class="rk">37</td><td class="cd">IT</td><td>義大利</td><td>羅馬 <span class="en">Rome</span></td><td class="pop"><span class="pill t3">275 萬</span></td><td class="note"></td></tr><tr><td class="rk">38</td><td class="cd">UA</td><td>烏克蘭</td><td>基輔 <span class="en">Kyiv</span></td><td class="pop"><span class="pill t3">295 萬</span></td><td class="note"></td></tr><tr><td class="rk">39</td><td class="cd">ES</td><td>西班牙</td><td>馬德里 <span class="en">Madrid</span></td><td class="pop"><span class="pill t3">335 萬</span></td><td class="note"></td></tr><tr><td class="rk">40</td><td class="cd">DE</td><td>德國</td><td>柏林 <span class="en">Berlin</span></td><td class="pop"><span class="pill t3">385 萬</span></td><td class="note"></td></tr><tr><td class="rk">41</td><td class="cd">GB</td><td>英國</td><td>倫敦 <span class="en">London</span></td><td class="pop"><span class="pill t4">890 萬</span></td><td class="note"></td></tr><tr><td class="rk">42</td><td class="cd">RU</td><td>俄羅斯</td><td>莫斯科 <span class="en">Moscow</span></td><td class="pop"><span class="pill t4">1,300 萬</span></td><td class="note"></td></tr></tbody></table></div></section><section id="c1"><h2>亞洲<small>28 國</small></h2><div class="tw"><table><thead><tr><th>#</th><th>代碼</th><th>國家</th><th>最大城市</th><th class="pop">人口（約）</th><th>備註</th></tr></thead><tbody><tr><td class="rk">1</td><td class="cd">BT</td><td>不丹</td><td>廷布 <span class="en">Thimphu</span></td><td class="pop"><span class="pill t2">11.5 萬</span></td><td class="note"></td></tr><tr><td class="rk">2</td><td class="cd">MO</td><td>澳門</td><td>澳門 <span class="en">Macau</span></td><td class="pop"><span class="pill t2">68 萬</span></td><td class="note">特別行政區</td></tr><tr><td class="rk">3</td><td class="cd">LK</td><td>斯里蘭卡</td><td>可倫坡 <span class="en">Colombo</span></td><td class="pop"><span class="pill t2">75 萬</span></td><td class="note">首都是科特</td></tr><tr><td class="rk">4</td><td class="cd">NP</td><td>尼泊爾</td><td>加德滿都 <span class="en">Kathmandu</span></td><td class="pop"><span class="pill t2">85 萬</span></td><td class="note"></td></tr><tr><td class="rk">5</td><td class="cd">LA</td><td>寮國</td><td>永珍 <span class="en">Vientiane</span></td><td class="pop"><span class="pill t2">95 萬</span></td><td class="note"></td></tr><tr><td class="rk">6</td><td class="cd">IL</td><td>以色列</td><td>耶路撒冷 <span class="en">Jerusalem</span></td><td class="pop"><span class="pill t2">99 萬</span></td><td class="note"></td></tr><tr><td class="rk">7</td><td class="cd">KG</td><td>吉爾吉斯</td><td>比什凱克 <span class="en">Bishkek</span></td><td class="pop"><span class="pill t3">115 萬</span></td><td class="note"></td></tr><tr><td class="rk">8</td><td class="cd">QA</td><td>卡達</td><td>杜哈 <span class="en">Doha</span></td><td class="pop"><span class="pill t3">120 萬</span></td><td class="note"></td></tr><tr><td class="rk">9</td><td class="cd">GE</td><td>喬治亞</td><td>提比里斯 <span class="en">Tbilisi</span></td><td class="pop"><span class="pill t3">125 萬</span></td><td class="note"></td></tr><tr><td class="rk">10</td><td class="cd">OM</td><td>阿曼</td><td>馬斯喀特 <span class="en">Muscat</span></td><td class="pop"><span class="pill t3">150 萬</span></td><td class="note">以馬斯喀特省計算</td></tr><tr><td class="rk">11</td><td class="cd">MN</td><td>蒙古</td><td>烏蘭巴托 <span class="en">Ulaanbaatar</span></td><td class="pop"><span class="pill t3">170 萬</span></td><td class="note"></td></tr><tr><td class="rk">12</td><td class="cd">MY</td><td>馬來西亞</td><td>吉隆坡 <span class="en">Kuala Lumpur</span></td><td class="pop"><span class="pill t3">200 萬</span></td><td class="note"></td></tr><tr><td class="rk">13</td><td class="cd">KH</td><td>柬埔寨</td><td>金邊 <span class="en">Phnom Penh</span></td><td class="pop"><span class="pill t3">230 萬</span></td><td class="note"></td></tr><tr><td class="rk">14</td><td class="cd">KZ</td><td>哈薩克</td><td>阿拉木圖 <span class="en">Almaty</span></td><td class="pop"><span class="pill t3">230 萬</span></td><td class="note">首都是阿斯塔納</td></tr><tr><td class="rk">15</td><td class="cd">PH</td><td>菲律賓</td><td>奎松市 <span class="en">Quezon City</span></td><td class="pop"><span class="pill t3">300 萬</span></td><td class="note">首都是馬尼拉</td></tr><tr><td class="rk">16</td><td class="cd">AE</td><td>阿拉伯聯合大公國</td><td>杜拜 <span class="en">Dubai</span></td><td class="pop"><span class="pill t3">360 萬</span></td><td class="note">首都是阿布達比</td></tr><tr><td class="rk">17</td><td class="cd">JO</td><td>約旦</td><td>安曼 <span class="en">Amman</span></td><td class="pop"><span class="pill t3">400 萬</span></td><td class="note"></td></tr><tr><td class="rk">18</td><td class="cd">TW</td><td>台灣</td><td>新北 <span class="en">New Taipei</span></td><td class="pop"><span class="pill t3">400 萬</span></td><td class="note">首都是台北</td></tr><tr><td class="rk">19</td><td class="cd">TH</td><td>泰國</td><td>曼谷 <span class="en">Bangkok</span></td><td class="pop"><span class="pill t4">550 萬</span></td><td class="note">登記人口</td></tr><tr><td class="rk">20</td><td class="cd">SG</td><td>新加坡</td><td>新加坡 <span class="en">Singapore</span></td><td class="pop"><span class="pill t4">600 萬</span></td><td class="note">城市國家</td></tr><tr><td class="rk">21</td><td class="cd">HK</td><td>香港</td><td>香港 <span class="en">Hong Kong</span></td><td class="pop"><span class="pill t4">750 萬</span></td><td class="note">特別行政區</td></tr><tr><td class="rk">22</td><td class="cd">KR</td><td>南韓</td><td>首爾 <span class="en">Seoul</span></td><td class="pop"><span class="pill t4">940 萬</span></td><td class="note"></td></tr><tr><td class="rk">23</td><td class="cd">VN</td><td>越南</td><td>胡志明市 <span class="en">Ho Chi Minh City</span></td><td class="pop"><span class="pill t4">950 萬</span></td><td class="note">首都是河內</td></tr><tr><td class="rk">24</td><td class="cd">BD</td><td>孟加拉</td><td>達卡 <span class="en">Dhaka</span></td><td class="pop"><span class="pill t4">1,020 萬</span></td><td class="note"></td></tr><tr><td class="rk">25</td><td class="cd">ID</td><td>印尼</td><td>雅加達 <span class="en">Jakarta</span></td><td class="pop"><span class="pill t4">1,060 萬</span></td><td class="note"></td></tr><tr><td class="rk">26</td><td class="cd">JP</td><td>日本</td><td>東京 <span class="en">Tokyo</span></td><td class="pop"><span class="pill t4">1,400 萬</span></td><td class="note">以東京都計算</td></tr><tr><td class="rk">27</td><td class="cd">TR</td><td>土耳其</td><td>伊斯坦堡 <span class="en">Istanbul</span></td><td class="pop"><span class="pill t4">1,560 萬</span></td><td class="note">首都是安卡拉</td></tr><tr><td class="rk">28</td><td class="cd">IN</td><td>印度</td><td>德里 <span class="en">Delhi</span></td><td class="pop"><span class="pill t4">1,680 萬</span></td><td class="note">以德里首都區計算</td></tr></tbody></table></div></section><section id="c2"><h2>非洲<small>12 國</small></h2><div class="tw"><table><thead><tr><th>#</th><th>代碼</th><th>國家</th><th>最大城市</th><th class="pop">人口（約）</th><th>備註</th></tr></thead><tbody><tr><td class="rk">1</td><td class="cd">SZ</td><td>史瓦帝尼</td><td>曼齊尼 <span class="en">Manzini</span></td><td class="pop"><span class="pill t2">11 萬</span></td><td class="note">首都是墨巴本</td></tr><tr><td class="rk">2</td><td class="cd">BW</td><td>波札那</td><td>嘉柏隆里 <span class="en">Gaborone</span></td><td class="pop"><span class="pill t2">25 萬</span></td><td class="note"></td></tr><tr><td class="rk">3</td><td class="cd">LS</td><td>賴索托</td><td>馬塞魯 <span class="en">Maseru</span></td><td class="pop"><span class="pill t2">33 萬</span></td><td class="note"></td></tr><tr><td class="rk">4</td><td class="cd">NA</td><td>納米比亞</td><td>溫得和克 <span class="en">Windhoek</span></td><td class="pop"><span class="pill t2">48 萬</span></td><td class="note"></td></tr><tr><td class="rk">5</td><td class="cd">TN</td><td>突尼西亞</td><td>突尼斯 <span class="en">Tunis</span></td><td class="pop"><span class="pill t2">64 萬</span></td><td class="note"></td></tr><tr><td class="rk">6</td><td class="cd">SN</td><td>塞內加爾</td><td>達喀爾 <span class="en">Dakar</span></td><td class="pop"><span class="pill t3">120 萬</span></td><td class="note"></td></tr><tr><td class="rk">7</td><td class="cd">UG</td><td>烏干達</td><td>坎帕拉 <span class="en">Kampala</span></td><td class="pop"><span class="pill t3">170 萬</span></td><td class="note"></td></tr><tr><td class="rk">8</td><td class="cd">RW</td><td>盧安達</td><td>吉佳利 <span class="en">Kigali</span></td><td class="pop"><span class="pill t3">175 萬</span></td><td class="note"></td></tr><tr><td class="rk">9</td><td class="cd">GH</td><td>迦納</td><td>阿克拉 <span class="en">Accra</span></td><td class="pop"><span class="pill t3">250 萬</span></td><td class="note">以大阿克拉計算</td></tr><tr><td class="rk">10</td><td class="cd">KE</td><td>肯亞</td><td>奈洛比 <span class="en">Nairobi</span></td><td class="pop"><span class="pill t3">440 萬</span></td><td class="note"></td></tr><tr><td class="rk">11</td><td class="cd">ZA</td><td>南非</td><td>約翰尼斯堡 <span class="en">Johannesburg</span></td><td class="pop"><span class="pill t4">560 萬</span></td><td class="note">首都是普利托利亞</td></tr><tr><td class="rk">12</td><td class="cd">NG</td><td>奈及利亞</td><td>拉各斯 <span class="en">Lagos</span></td><td class="pop"><span class="pill t4">1,500 萬</span></td><td class="note">首都是阿布加</td></tr></tbody></table></div></section><section id="c3"><h2>北美洲<small>8 國</small></h2><div class="tw"><table><thead><tr><th>#</th><th>代碼</th><th>國家</th><th>最大城市</th><th class="pop">人口（約）</th><th>備註</th></tr></thead><tbody><tr><td class="rk">1</td><td class="cd">PR</td><td>波多黎各</td><td>聖胡安 <span class="en">San Juan</span></td><td class="pop"><span class="pill t2">34 萬</span></td><td class="note">美國屬地</td></tr><tr><td class="rk">2</td><td class="cd">CR</td><td>哥斯大黎加</td><td>聖荷西 <span class="en">San José</span></td><td class="pop"><span class="pill t2">35 萬</span></td><td class="note"></td></tr><tr><td class="rk">3</td><td class="cd">PA</td><td>巴拿馬</td><td>巴拿馬城 <span class="en">Panama City</span></td><td class="pop"><span class="pill t2">88 萬</span></td><td class="note"></td></tr><tr><td class="rk">4</td><td class="cd">DO</td><td>多明尼加</td><td>聖多明哥 <span class="en">Santo Domingo</span></td><td class="pop"><span class="pill t3">105 萬</span></td><td class="note"></td></tr><tr><td class="rk">5</td><td class="cd">GT</td><td>瓜地馬拉</td><td>瓜地馬拉市 <span class="en">Guatemala City</span></td><td class="pop"><span class="pill t3">120 萬</span></td><td class="note"></td></tr><tr><td class="rk">6</td><td class="cd">CA</td><td>加拿大</td><td>多倫多 <span class="en">Toronto</span></td><td class="pop"><span class="pill t3">280 萬</span></td><td class="note">首都是渥太華</td></tr><tr><td class="rk">7</td><td class="cd">US</td><td>美國</td><td>紐約 <span class="en">New York</span></td><td class="pop"><span class="pill t4">830 萬</span></td><td class="note">首都是華盛頓</td></tr><tr><td class="rk">8</td><td class="cd">MX</td><td>墨西哥</td><td>墨西哥城 <span class="en">Mexico City</span></td><td class="pop"><span class="pill t4">920 萬</span></td><td class="note"></td></tr></tbody></table></div></section><section id="c4"><h2>南美洲<small>9 國</small></h2><div class="tw"><table><thead><tr><th>#</th><th>代碼</th><th>國家</th><th>最大城市</th><th class="pop">人口（約）</th><th>備註</th></tr></thead><tbody><tr><td class="rk">1</td><td class="cd">PY</td><td>巴拉圭</td><td>亞松森 <span class="en">Asunción</span></td><td class="pop"><span class="pill t2">52 萬</span></td><td class="note"></td></tr><tr><td class="rk">2</td><td class="cd">UY</td><td>烏拉圭</td><td>蒙特維多 <span class="en">Montevideo</span></td><td class="pop"><span class="pill t3">130 萬</span></td><td class="note"></td></tr><tr><td class="rk">3</td><td class="cd">BO</td><td>玻利維亞</td><td>聖克魯斯 <span class="en">Santa Cruz de la Sierra</span></td><td class="pop"><span class="pill t3">160 萬</span></td><td class="note">首都是蘇克雷，政府在拉巴斯</td></tr><tr><td class="rk">4</td><td class="cd">EC</td><td>厄瓜多</td><td>基多 <span class="en">Quito</span></td><td class="pop"><span class="pill t3">270 萬</span></td><td class="note">瓜亞基爾人口相近</td></tr><tr><td class="rk">5</td><td class="cd">AR</td><td>阿根廷</td><td>布宜諾斯艾利斯 <span class="en">Buenos Aires</span></td><td class="pop"><span class="pill t3">310 萬</span></td><td class="note"></td></tr><tr><td class="rk">6</td><td class="cd">CL</td><td>智利</td><td>聖地亞哥 <span class="en">Santiago</span></td><td class="pop"><span class="pill t4">630 萬</span></td><td class="note"></td></tr><tr><td class="rk">7</td><td class="cd">CO</td><td>哥倫比亞</td><td>波哥大 <span class="en">Bogotá</span></td><td class="pop"><span class="pill t4">790 萬</span></td><td class="note"></td></tr><tr><td class="rk">8</td><td class="cd">PE</td><td>秘魯</td><td>利馬 <span class="en">Lima</span></td><td class="pop"><span class="pill t4">970 萬</span></td><td class="note"></td></tr><tr><td class="rk">9</td><td class="cd">BR</td><td>巴西</td><td>聖保羅 <span class="en">São Paulo</span></td><td class="pop"><span class="pill t4">1,150 萬</span></td><td class="note">首都是巴西利亞</td></tr></tbody></table></div></section><section id="c5"><h2>大洋洲<small>2 國</small></h2><div class="tw"><table><thead><tr><th>#</th><th>代碼</th><th>國家</th><th>最大城市</th><th class="pop">人口（約）</th><th>備註</th></tr></thead><tbody><tr><td class="rk">1</td><td class="cd">NZ</td><td>紐西蘭</td><td>奧克蘭 <span class="en">Auckland</span></td><td class="pop"><span class="pill t3">170 萬</span></td><td class="note">首都是威靈頓</td></tr><tr><td class="rk">2</td><td class="cd">AU</td><td>澳洲</td><td>雪梨 <span class="en">Sydney</span></td><td class="pop"><span class="pill t4">530 萬</span></td><td class="note">首都是坎培拉</td></tr></tbody></table></div></section>
+</main>
+<script>
+// 存檔：用瀏覽器內建的檔案存取功能，把勾選結果直接寫進同資料夾的 progress.json
+// 檔案位置記在瀏覽器裡，下次打開只要按一下就能繼續讀寫同一個檔案
+const CACHE_KEY = 'streamer-world-done';
+const DB_NAME = 'streamer-world';
+const canFile = 'showOpenFilePicker' in window;
+let handle = null;
+let done = new Set(JSON.parse(localStorage.getItem(CACHE_KEY) || '[]'));
+
+// ---------- 記住檔案位置（存在瀏覽器資料庫） ----------
+function idb(mode, fn) {
+  return new Promise((res, rej) => {
+    const open = indexedDB.open(DB_NAME, 1);
+    open.onupgradeneeded = () => open.result.createObjectStore('kv');
+    open.onerror = () => rej(open.error);
+    open.onsuccess = () => {
+      const tx = open.result.transaction('kv', mode);
+      const req = fn(tx.objectStore('kv'));
+      tx.oncomplete = () => res(req && req.result);
+      tx.onerror = () => rej(tx.error);
+    };
+  });
+}
+const loadHandle = () => idb('readonly', s => s.get('file'));
+const storeHandle = h => idb('readwrite', s => s.put(h, 'file'));
+
+// ---------- 狀態列 ----------
+function setStatus(text, kind, btnText, btnFn) {
+  const bar = document.getElementById('fileBar');
+  bar.className = 'filebar ' + kind;
+  document.getElementById('fileMsg').textContent = text;
+  const btn = document.getElementById('fileBtn');
+  btn.hidden = !btnText;
+  btn.textContent = btnText || '';
+  btn.onclick = btnFn || null;
+}
+const now = () => new Date().toLocaleTimeString('zh-TW', { hour12: false });
+
+// ---------- 讀寫檔案 ----------
+async function ensurePermission(ask) {
+  if (!handle) return false;
+  const opt = { mode: 'readwrite' };
+  if ((await handle.queryPermission(opt)) === 'granted') return true;
+  return ask && (await handle.requestPermission(opt)) === 'granted';
+}
+async function readFile() {
+  const text = await (await handle.getFile()).text();
+  const data = text.trim() ? JSON.parse(text) : {};
+  done = new Set(data.done || []);
+  localStorage.setItem(CACHE_KEY, JSON.stringify([...done]));
+  applyAll();
+  setStatus(`已連結 ${handle.name}，勾選會自動存檔`, 'ok');
+}
+async function writeFile() {
+  localStorage.setItem(CACHE_KEY, JSON.stringify([...done]));
+  if (!canFile) return;
+  if (!(await ensurePermission(true))) {
+    setStatus('還沒連結存檔檔案，這次的勾選還沒寫進檔案', 'warn', '選擇 progress.json', pickFile);
+    return;
+  }
+  const order = [...document.querySelectorAll('.cd')].map(e => e.textContent.trim());
+  const list = order.filter(c => done.has(c));
+  const w = await handle.createWritable();
+  await w.write(JSON.stringify({ done: list }, null, 2) + '\n');
+  await w.close();
+  setStatus(`已存進 ${handle.name}（${now()}）`, 'ok');
+}
+async function pickFile() {
+  try {
+    const [h] = await showOpenFilePicker({
+      types: [{ description: '存檔', accept: { 'application/json': ['.json'] } }],
+    });
+    handle = h;
+    await storeHandle(h);
+    if (await ensurePermission(true)) await readFile();
+  } catch (e) {
+    if (e.name !== 'AbortError') setStatus('讀取失敗：' + e.message, 'warn', '重新選擇', pickFile);
+  }
+}
+async function reconnect() {
+  try {
+    if (await ensurePermission(true)) await readFile();
+  } catch (e) {
+    setStatus('讀取失敗：' + e.message, 'warn', '重新選擇', pickFile);
+  }
+}
+
+// ---------- 畫面 ----------
+function applyAll() {
+  document.querySelectorAll('tbody tr').forEach(tr => {
+    const on = done.has(tr.dataset.code);
+    tr.querySelector('.ck input').checked = on;
+    tr.classList.toggle('done', on);
+  });
+  refresh();
+}
+function refresh() {
+  const rows = document.querySelectorAll('tbody tr');
+  document.getElementById('allN').textContent = rows.length;
+  document.getElementById('doneN').textContent =
+    [...rows].filter(r => r.classList.contains('done')).length;
+  document.querySelectorAll('section').forEach(sec => {
+    const rs = sec.querySelectorAll('tbody tr');
+    const n = [...rs].filter(r => r.classList.contains('done')).length;
+    sec.querySelector('h2 small').textContent = `${rs.length} 國，已挑完 ${n}`;
+    const a = document.querySelector(`nav a[href="#${sec.id}"] span`);
+    if (a) a.textContent = `${n}/${rs.length}`;
+  });
+}
+
+document.querySelectorAll('thead tr').forEach(tr => {
+  const th = document.createElement('th');
+  th.className = 'ck';
+  th.textContent = '完成';
+  tr.prepend(th);
+});
+document.querySelectorAll('tbody tr').forEach(tr => {
+  tr.dataset.code = tr.querySelector('.cd').textContent.trim();
+  const td = document.createElement('td');
+  td.className = 'ck';
+  const cb = document.createElement('input');
+  cb.type = 'checkbox';
+  cb.addEventListener('change', () => {
+    cb.checked ? done.add(tr.dataset.code) : done.delete(tr.dataset.code);
+    tr.classList.toggle('done', cb.checked);
+    refresh();
+    writeFile();
+  });
+  td.append(cb);
+  tr.prepend(td);
+});
+document.getElementById('reset').addEventListener('click', () => {
+  if (!confirm('確定要取消所有勾選嗎？')) return;
+  done.clear();
+  applyAll();
+  writeFile();
+});
+applyAll();
+
+(async () => {
+  if (!canFile) {
+    setStatus('這個瀏覽器不能直接存檔，勾選只會留在瀏覽器裡。請改用 Chrome 或 Edge', 'warn');
+    return;
+  }
+  try { handle = await loadHandle(); } catch { handle = null; }
+  if (!handle) {
+    setStatus('第一次使用，請選擇同資料夾的 progress.json', 'warn', '選擇 progress.json', pickFile);
+  } else if (await ensurePermission(false)) {
+    await reconnect();
+  } else {
+    setStatus(`要繼續使用 ${handle.name} 存檔，請按右邊按鈕允許`, 'warn', '繼續存檔', reconnect);
+  }
+})();
+</script>
+</body>
+</html>
