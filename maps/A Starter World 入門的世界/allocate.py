@@ -4,8 +4,9 @@
 從 locations/{cc}.json 點池抽出各國配額,產出:
   - final/{cc}.json          各國最終點位
   - A Starter World 入門的世界.json  合併匯入檔(自動點 + 手選點,panoId 去重)
-  - point-counts.md          點池與配額統計
-  - final-map-countries.md   最終國家清單(含手選歸屬)
+  - A Starter World 入門的世界.html  國家清單、城市數、點數統計與分配規則(render_html.py)
+
+中文國名來自 country-names.json。
 
 分配規則:
   - 總量 40,000 點,以國家為單位盡可能均分
@@ -31,6 +32,8 @@ import time
 import urllib.request
 from datetime import date
 from pathlib import Path
+
+from render_html import write_html
 
 MAP_DIR = Path(__file__).parent
 MAP_NAME = MAP_DIR.name
@@ -60,14 +63,8 @@ def load_continents() -> dict[str, str]:
 
 
 def load_names() -> dict[str, str]:
-    """從 countries.md 的 `### CC English 中文` 標題取中文國名,去掉括號備註。"""
-    names = {"CN": "中國"}  # 防呆:未來若有清單外國家的手選點,至少有名稱可顯示
-    pattern = re.compile(r"^### ([A-Z]{2}) .*?(\S+)\s*$")
-    for line in (MAP_DIR / "countries.md").read_text(encoding="utf-8").splitlines():
-        m = pattern.match(line)
-        if m:
-            names[m.group(1)] = re.sub(r"（.*", "", m.group(2))
-    return names
+    """country-names.json:country code → 中文國名。"""
+    return json.loads((MAP_DIR / "country-names.json").read_text(encoding="utf-8"))
 
 
 def load_pools() -> dict[str, list]:
@@ -184,90 +181,6 @@ def fmt(n: int) -> str:
     return f"{n:,}"
 
 
-def write_point_counts(pools, quotas, names, continents, group_of, today):
-    """重產 point-counts.md。"""
-    total_pool = sum(len(p) for p in pools.values())
-    # 各組未封頂國家的均分基準值(顯示用)
-    base = {}
-    for group in ("歐洲", "亞洲", "其他洲"):
-        ccs = [cc for cc in pools if group_of[cc] == group]
-        uncapped = [cc for cc in ccs if quotas[cc] < len(pools[cc])]
-        base[group] = min((quotas[cc] for cc in uncapped), default=0)
-    lines = [
-        f"# {MAP_NAME}:各國點位統計",
-        "",
-        f"更新日期:{today}",
-        "策略:`EvenlyByDistanceWithinCountry` + `fixedMinDistance: 100`,輸出鎖定官方 panoId",
-        f"點池總量:**{len(pools)} 國 / {fmt(total_pool)} 點**;"
-        f"地圖配額:**{fmt(TOTAL_BUDGET)} 點**(歐洲、亞洲各鎖 30%)+ 手選點",
-        f"配額均等值:歐洲 {base['歐洲']} 點/國,亞洲 {base['亞洲']} 點/國,"
-        f"其他洲 {base['其他洲']} 點/國(點池不足者全給)",
-        "",
-        "手選國家(不用程式跑):EG 埃及、CX 聖誕島、BM 百慕達、BR 的巴西利亞(城市)",
-        "已移除:MP 北馬里亞納群島",
-    ]
-    for cont in CONTINENT_DIRS:
-        ccs = [cc for cc in pools if continents[cc] == cont]
-        cont_quota = sum(quotas[cc] for cc in ccs)
-        lines += [
-            "",
-            f"## {cont}({len(ccs)} 國,配額 {fmt(cont_quota)} 點,"
-            f"佔 {cont_quota / TOTAL_BUDGET * 100:.1f}%)",
-            "",
-            "| 代碼 | 國家 | 點池 | 配額 | 佔全部 | 佔本洲 |",
-            "|---|---|---|---|---|---|",
-        ]
-        for cc in sorted(ccs, key=lambda c: (-quotas[c], c)):
-            q = quotas[cc]
-            lines.append(
-                f"| {cc} | {names.get(cc, cc)} | {fmt(len(pools[cc]))} | {fmt(q)} "
-                f"| {q / TOTAL_BUDGET * 100:.2f}% "
-                f"| {q / cont_quota * 100:.1f}% |"
-            )
-    (MAP_DIR / "point-counts.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
-
-
-def write_final_map_countries(auto_counts, handpick_counts, names, continents, grand, today):
-    """重產 final-map-countries.md。"""
-    all_ccs = set(auto_counts) | set(handpick_counts)
-    lines = [
-        f"# {MAP_NAME}:最終國家清單",
-        "",
-        f"快照日期:{today};對應匯入檔 `{MAP_NAME}.json`(**{fmt(grand)} 點**)",
-        "點數 = 自動配額 + 手選點(地標與手選國家)。百分比為佔全地圖比例。",
-    ]
-    for cont in CONTINENT_DIRS:
-        ccs = [cc for cc in all_ccs
-               if continents.get(cc, HANDPICK_ONLY_CONTINENT.get(cc)) == cont]
-        totals = {cc: auto_counts.get(cc, 0) + handpick_counts.get(cc, 0) for cc in ccs}
-        cont_total = sum(totals.values())
-        lines += [
-            "",
-            f"## {cont}({len(ccs)} 國,{fmt(cont_total)} 點,{cont_total / grand * 100:.1f}%)",
-            "",
-            "| 代碼 | 國家 | 自動 | 手選 | 合計 | 佔比 |",
-            "|---|---|---|---|---|---|",
-        ]
-        for cc in sorted(ccs, key=lambda c: (-totals[c], c)):
-            lines.append(
-                f"| {cc} | {names.get(cc, cc)} | {auto_counts.get(cc, 0)} "
-                f"| {handpick_counts.get(cc, 0)} | {totals[cc]} "
-                f"| {totals[cc] / grand * 100:.2f}% |"
-            )
-    unknown = handpick_counts.get("??", 0)
-    if unknown:
-        lines += ["", f"註:{unknown} 個手選點國別未歸屬(跑 `--geocode` 後重產)。"]
-    unmapped = sorted(
-        cc for cc in all_ccs
-        if cc != "??" and cc not in continents and cc not in HANDPICK_ONLY_CONTINENT
-    )
-    if unmapped:
-        lines += ["", f"註:{'、'.join(unmapped)} 無洲別歸屬,未列入上表,"
-                      f"請在 allocate.py 的 HANDPICK_ONLY_CONTINENT 補上。"]
-        print(f"警告:{unmapped} 無洲別歸屬,manifest 未列入")
-    (MAP_DIR / "final-map-countries.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
-
-
 def main() -> None:
     do_geocode = "--geocode" in sys.argv
     today = date.today().isoformat()
@@ -336,9 +249,10 @@ def main() -> None:
         encoding="utf-8",
     )
 
-    write_point_counts(pools, quotas, names, continents, group_of, today)
-    write_final_map_countries(auto_counts, handpick_counts, names, continents,
-                              len(merged), today)
+    write_html(
+        {cc: len(p) for cc, p in pools.items()}, quotas, auto_counts, handpick_counts,
+        names, {**HANDPICK_ONLY_CONTINENT, **continents}, group_of, len(merged), today,
+    )
 
     auto_total = sum(auto_counts.values())
     print(f"自動配額 {fmt(auto_total)} 點 + 手選 {fmt(len(merged) - auto_total)} 點"

@@ -6,11 +6,13 @@
 
 ## 目前狀態（2026-08-04）
 
-**110 國已全部產出點位**(含 2026-08 補收錄的 AL 阿爾巴尼亞)，結果在 `locations/{cc}.json`（檔名用 geojson 命名，英國是 `uk.json`）。各國 Vali 設定在 `config/{cc}.json`，各國點數統計見 `point-counts.md`。
+**110 國已全部產出點位**(含 2026-08 補收錄的 AL 阿爾巴尼亞)，結果在 `locations/{cc}.json`（檔名用 geojson 命名，英國是 `uk.json`）。各國 Vali 設定在 `config/{cc}.json`，各國點數統計見 `A Starter World 入門的世界.html`。
 
 **2026-08-04 點池已用新 filter 全面重產**（路口/河鐵交會版，見下方 Filter 條件摘要），並用 `allocate.py` 重跑分配，`final/` 與匯入檔都是新結果。SZ 同時換了重畫的城市框（原檔誤存為 Untitled.geojson）。**巴爾幹 pano 驗證已被本次分配覆蓋，尚未重驗**。
 
-**分配腳本:`allocate.py`**（2026-08-04 重寫,舊腳本從未 commit 已失傳）。規則:總量 40,000 點、以國家為單位盡可能均分、歐洲與亞洲各上限 30%（water-filling,點池不足全給、配額回流）、新景（2020+）優先舊景補位、手選檔（dict 格式）自動合併並以 panoId 去重。一併重產 `point-counts.md` 與 `final-map-countries.md`。手選點國別歸屬走 Nominatim reverse geocode,快取在 `handpick-countries.json`（可手動修正,如聖誕島 AU→CX）,平常跑 `python allocate.py` 全離線,手選檔有新點時加 `--geocode`。抽選用固定 seed,同輸入重跑結果相同。
+**分配腳本:`allocate.py`**（2026-08-04 重寫,舊腳本從未 commit 已失傳）。規則:總量 40,000 點、以國家為單位盡可能均分、歐洲與亞洲各上限 30%（water-filling,點池不足全給、配額回流）、新景（2020+）優先舊景補位、手選檔（dict 格式）自動合併並以 panoId 去重。一併重產 HTML 展示頁(見下)。中文國名讀 `country-names.json`。手選點國別歸屬走 Nominatim reverse geocode,快取在 `handpick-countries.json`（可手動修正,如聖誕島 AU→CX）,平常跑 `python allocate.py` 全離線,手選檔有新點時加 `--geocode`。抽選用固定 seed,同輸入重跑結果相同。
+
+**展示頁:`A Starter World 入門的世界.html`** 是本圖唯一的國家清單與統計(原 `countries.md`、`point-counts.md`、`final-map-countries.md` 已於 2026-12 廢除,舊內容查 git history)。由 `allocate.py` 呼叫 `render_html.py` 自動產出,內容含分配規則說明、各洲國家清單、候選點/配額/手選點數與各國城市數。城市數從 geojson 算:邊界相距 8 km 內的框併成同一城(美國放寬到 30 km 以併入洛杉磯聖費爾南多谷),沒有任何候選點的框不算;手選城市與整國收錄名單寫在 `render_html.py` 常數。新增國家時要在 `country-names.json` 補中文國名。
 
 最終匯入檔:`A Starter World 入門的世界.json` = 40,000 自動配額點 + 89 手選點 = **40,089 點**,絕大多數鎖定官方 panoId。
 
@@ -24,7 +26,7 @@
 
 手選對應的背景:
 
-- **EG**（埃及）、**CX**（聖誕島）：countries.md 原本就標註手選
+- **EG**（埃及）、**CX**（聖誕島）：原始清單就標註手選
 - **BM**（百慕達）：資料庫覆蓋不足
 - **BR 的巴西利亞**：城市層級手選，其餘巴西城市照跑
 
@@ -77,7 +79,7 @@ output 兩個設定的用途:
 
 ## 各國點數
 
-完整清單與配額見 `point-counts.md`(每次重跑分配後自動重產)。點數差異來自多邊形面積與當地 Street View 覆蓋密度,微型國點少是正常現象。
+完整清單與配額見 `A Starter World 入門的世界.html`(每次重跑分配後自動重產)。點數差異來自多邊形面積與當地 Street View 覆蓋密度,微型國點少是正常現象。
 
 ## 批次腳本
 
