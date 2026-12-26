@@ -34,7 +34,7 @@ MAP_NAME = MAP_DIR.name
 REPO = MAP_DIR.parent.parent
 SCRIPTS_DIR = REPO / "scripts"
 DATA_DIR = Path(os.environ.get("VALI_DOWNLOAD_FOLDER", REPO / "data")) / "Vali" / "MY"
-QUOTA = 200
+QUOTA = 175
 MIN_DIST = 50
 SEED = 42
 NEW_RES = 8192
@@ -50,6 +50,7 @@ CITIES = [
     ("03", "Kota Bharu", 6.116, 102.242), ("03", "Tanah Merah", 5.813, 102.149),
     ("03", "Pasir Puteh", 5.836, 102.394), ("03", "Machang", 5.768, 102.218),
     ("03", "Gua Musang", 4.870, 101.959), ("04", "Melaka", 2.192, 102.248),
+    ("04", "Alor Gajah", 2.374, 102.208),
     ("05", "Seremban", 2.707, 101.937), ("05", "Port Dickson", 2.542, 101.804),
     ("06", "Kuantan", 3.805, 103.316), ("06", "Temerloh", 3.445, 102.411),
     ("06", "Bentong", 3.506, 101.918), ("06", "Cameron Highlands", 4.472, 101.380),
@@ -65,7 +66,8 @@ CITIES = [
     ("11", "Jerteh", 5.737, 102.496), ("11", "Kuala Besut", 5.820, 102.563),
     ("12", "Kota Kinabalu", 5.972, 116.090), ("12", "Sandakan", 5.840, 118.088),
     ("12", "Lahad Datu", 5.028, 118.335), ("12", "Kudat", 6.895, 116.850),
-    ("12", "Tawau", 4.262, 117.887), ("13", "Kuching", 1.546, 110.354),
+    ("12", "Tawau", 4.262, 117.887), ("12", "Semporna", 4.475, 118.612),
+    ("13", "Kuching", 1.546, 110.354),
     ("13", "Sibu", 2.314, 111.839), ("13", "Bintulu", 3.189, 113.061),
     ("13", "Miri", 4.408, 113.996), ("13", "Limbang", 4.753, 115.012),
     ("14", "Kuala Lumpur", 3.149, 101.692), ("15", "Labuan", 5.280, 115.243),
