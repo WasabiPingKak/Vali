@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Malaysia cities：從 my_city.geojson 的城市框選點
 
-直接讀 Vali 資料檔（data/Vali/MY/*.bin），每個城市框最多選 QUOTA 點，產出：
+直接讀 Vali 資料檔（data/Vali/MY/*.bin），每個城市框依配額選點，產出：
   - Malaysia cities.json   匯入檔，tags 為 [MY, 年份, 州代碼, 城市]
   - point-counts.md        各城市點數統計
 
 選點規則：
-  - 同一城市內任兩點至少相距 MIN_DIST 公尺，湊不滿 QUOTA 的城市就選到選不出來為止
+  - 同一城市內任兩點至少相距 MIN_DIST 公尺，湊不滿配額的城市就選到選不出來為止
   - 最遠點抽樣讓點位在框內均勻散開，新畫質（解析度 8192）優先，不足才用舊畫質補
   - 剔除隧道、沒有地點描述、背包拍攝、解析度異常與不屬於該州的點
   - 剔除鄰國邊界 250m 內、country-coder 判非馬來西亞、離岸 400m 外的點
@@ -35,6 +35,9 @@ REPO = MAP_DIR.parent.parent
 SCRIPTS_DIR = REPO / "scripts"
 DATA_DIR = Path(os.environ.get("VALI_DOWNLOAD_FOLDER", REPO / "data")) / "Vali" / "MY"
 QUOTA = 175
+# 點數較多的州與城市，其餘用 QUOTA
+STATE_QUOTA = {"07": 200, "09": 200}  # 檳城、玻璃市
+CITY_QUOTA = {"Langkawi": 200}
 MIN_DIST = 50
 SEED = 42
 NEW_RES = 8192
@@ -47,17 +50,18 @@ CITIES = [
     ("01", "Muar", 2.049, 102.572), ("01", "Batu Pahat", 1.858, 102.942),
     ("01", "Mersing", 2.429, 103.839), ("01", "Endau", 2.654, 103.624),
     ("02", "Langkawi", 6.322, 99.841), ("02", "Alor Setar", 6.122, 100.364),
-    ("02", "Sungai Petani", 5.649, 100.491), ("02", "Kulim", 5.372, 100.554),
+    ("02", "Sungai Petani", 5.649, 100.491), ("02", "Kulim", 5.379, 100.555),
     ("03", "Kota Bharu", 6.116, 102.242), ("03", "Tanah Merah", 5.813, 102.149),
     ("03", "Pasir Puteh", 5.836, 102.394), ("03", "Machang", 5.768, 102.218),
     ("03", "Gua Musang", 4.870, 101.959), ("04", "Melaka", 2.192, 102.248),
-    ("04", "Alor Gajah", 2.374, 102.208),
+    ("04", "Alor Gajah", 2.374, 102.208), ("04", "Ayer Keroh", 2.254, 102.286),
     ("05", "Seremban", 2.707, 101.937), ("05", "Port Dickson", 2.542, 101.804),
     ("06", "Kuantan", 3.805, 103.316), ("06", "Temerloh", 3.445, 102.411),
     ("06", "Bentong", 3.506, 101.918), ("06", "Cameron Highlands", 4.472, 101.380),
     ("06", "Pekan", 3.526, 103.387), ("06", "Kuala Lipis", 4.181, 102.045),
     ("07", "George Town", 5.403, 100.321),
-    ("07", "Bukit Mertajam", 5.352, 100.451), ("08", "Ipoh", 4.605, 101.092),
+    ("07", "Bukit Mertajam", 5.351, 100.444),
+    ("07", "Bayan Lepas", 5.311, 100.281), ("08", "Ipoh", 4.605, 101.092),
     ("08", "Sitiawan", 4.203, 100.675), ("08", "Teluk Intan", 4.008, 101.019),
     ("08", "Taiping", 4.860, 100.722), ("09", "Kangar", 6.438, 100.198),
     ("09", "Padang Besar", 6.657, 100.312), ("09", "Arau", 6.435, 100.274),
@@ -205,9 +209,10 @@ def main():
         pool = sorted((locs[i] for i in idx), key=lambda r: r["pano"])
         k = 111_320 * math.cos(math.radians(g.centroid.y))
         xy = np.array([(r["lng"] * k, r["lat"] * 110_574) for r in pool])
+        quota = CITY_QUOTA.get(name, STATE_QUOTA.get(st, QUOTA))
         is_new = np.array([r["res"] == NEW_RES for r in pool])
-        sel = pick(xy, is_new, QUOTA, np.random.default_rng(SEED))
-        rows.append((st, name, int(inside.sum()), len(pool), len(sel), int(is_new[sel].sum())))
+        sel = pick(xy, is_new, quota, np.random.default_rng(SEED))
+        rows.append((st, name, int(inside.sum()), len(pool), quota, len(sel), int(is_new[sel].sum())))
         for i in sel:
             r = pool[i]
             merged.append({
@@ -222,10 +227,12 @@ def main():
         f'{{"name":{json.dumps(MAP_NAME)},"customCoordinates":[\n{body}\n]}}\n',
         encoding="utf-8", newline="\n")
     md = [f"# {MAP_NAME}：各城市點數", "",
-          f"共 {len(rows)} 個城市、{len(merged):,} 點。每城最多 {QUOTA} 點，"
+          f"共 {len(rows)} 個城市、{len(merged):,} 點。每城最多選到配額，"
           f"同城任兩點至少相距 {MIN_DIST}m，新畫質優先。", "",
-          "| 州 | 城市 | 框內可用 | 過濾後 | 選取 | 其中新畫質 |", "|---|---|---:|---:|---:|---:|"]
-    md += [f"| MY-{s} | {n} | {a:,} | {b:,} | {c} | {d} |" for s, n, a, b, c, d in rows]
+          "| 州 | 城市 | 框內可用 | 過濾後 | 配額 | 選取 | 其中新畫質 |",
+          "|---|---|---:|---:|---:|---:|---:|"]
+    md += [f"| MY-{s} | {n} | {a:,} | {b:,} | {q} | {c} | {d} |"
+           for s, n, a, b, q, c, d in rows]
     (MAP_DIR / "point-counts.md").write_text("\n".join(md) + "\n", encoding="utf-8", newline="\n")
     print("\n".join(md[2:]))
 
