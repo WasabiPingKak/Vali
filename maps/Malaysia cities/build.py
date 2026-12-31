@@ -34,10 +34,10 @@ MAP_NAME = MAP_DIR.name
 REPO = MAP_DIR.parent.parent
 SCRIPTS_DIR = REPO / "scripts"
 DATA_DIR = Path(os.environ.get("VALI_DOWNLOAD_FOLDER", REPO / "data")) / "Vali" / "MY"
-QUOTA = 175
-# 點數較多的州與城市，其餘用 QUOTA
-STATE_QUOTA = {"07": 200, "09": 200}  # 檳城、玻璃市
-CITY_QUOTA = {"Langkawi": 200}
+QUOTA = 150
+# 配額不同的州與城市，其餘用 QUOTA
+STATE_QUOTA = {"03": 125, "04": 175, "07": 175, "09": 175}  # 吉蘭丹、馬六甲、檳城、玻璃市
+CITY_QUOTA = {"Langkawi": 175}
 MIN_DIST = 50
 SEED = 42
 NEW_RES = 8192
@@ -51,6 +51,8 @@ CITIES = [
     ("01", "Mersing", 2.429, 103.839), ("01", "Endau", 2.654, 103.624),
     ("02", "Langkawi", 6.322, 99.841), ("02", "Alor Setar", 6.122, 100.364),
     ("02", "Sungai Petani", 5.649, 100.491), ("02", "Kulim", 5.379, 100.555),
+    ("02", "Bukit Kayu Hitam", 6.498, 100.420),
+    ("03", "Rantau Panjang", 6.017, 101.979), ("03", "Pengkalan Kubor", 6.223, 102.109),
     ("03", "Kota Bharu", 6.116, 102.242), ("03", "Tanah Merah", 5.813, 102.149),
     ("03", "Pasir Puteh", 5.836, 102.394), ("03", "Machang", 5.768, 102.218),
     ("03", "Gua Musang", 4.870, 101.959), ("04", "Melaka", 2.192, 102.248),
@@ -77,6 +79,9 @@ CITIES = [
     ("13", "Sibu", 2.314, 111.839), ("13", "Bintulu", 3.189, 113.061),
     ("13", "Miri", 4.408, 113.996), ("13", "Limbang", 4.753, 115.012),
     ("14", "Kuala Lumpur", 3.149, 101.692), ("15", "Labuan", 5.280, 115.243),
+    ("04", "Jasin", 2.293, 102.412), ("05", "Bahau", 2.805, 102.398),
+    ("07", "Nibong Tebal", 5.173, 100.481), ("08", "Gerik", 5.438, 101.131),
+    ("10", "Kajang", 2.991, 101.795),
     ("16", "Putrajaya", 2.931, 101.690),
 ]
 
@@ -183,7 +188,7 @@ def main():
     geo = json.loads((MAP_DIR / "my_city.geojson").read_text(encoding="utf-8"))
     boxes = [shape(f["geometry"]) for f in geo["features"]]
     matched = []
-    for st, name, lat, lng in CITIES:
+    for st, name, lat, lng in sorted(CITIES, key=lambda c: c[0]):
         # 用框的中心比對，凹形的框中心可能落在框外，不能用 contains
         hit = [g for g in boxes if g.centroid.distance(shapely.Point(lng, lat)) < 0.01]
         if len(hit) != 1:
